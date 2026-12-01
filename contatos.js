@@ -11,24 +11,21 @@
 
 window.ATUALIZADO_EM = "22/10/2026";
 
-// Serviços públicos de Tijucas. Fonte: linktr.ee/tijucasvoluntarios (out/2026).
-// "zap" é o link exato do Linktree, que já abre o WhatsApp com uma mensagem-modelo para completar.
+// Reserva da utilidade pública, só para o site quando a API cai. A lista de verdade fica no KV (aba "Utilidade pública" da admin).
+// Mantenha igual à lista inicial de lib/utilidades-padrao.js.
 window.UTILIDADES = [
   {
-    n: "Plantão SAMAE", d: "Água e esgoto", t: "(48) 99989-2216",
-    zap: "https://wa.me/5548999892216?text=Ol%C3%A1+meu+nome+%C3%A9+%2A....%2A+A+matr%C3%ADcula+do+meu+im%C3%B3vel+%C3%A9+%2A....%2A+%2C+o+endere%C3%A7o+%C3%A9+Rua+%2A...%2A+N%C3%BAmero+%2A...%2A+Bairro+%2A...%2A%2C+pr%C3%B3ximo+a+%2A...%2A+.+Preciso+de+atendimento",
+    id: "samae", n: "Plantão SAMAE", d: "Água e esgoto", t: "48999892216", zap: true,
+    msg: "Olá meu nome é *....* A matrícula do meu imóvel é *....* , o endereço é Rua *...* Número *...* Bairro *...*, próximo a *...* . Preciso de atendimento",
+  },
+  { id: "iluminacao", n: "Iluminação Pública", d: "Poste apagado ou com defeito", t: "08000052019", zap: true, tel: true },
+  {
+    id: "entulho", n: "Alô Entulho", d: "Coleta de entulho, com agendamento", t: "48991768316", zap: true,
+    msg: "Olá meu nome é ... , preciso que venha coletar entulhos na Rua ... Número ..., Bairro ..., próximo a ...",
   },
   {
-    n: "Iluminação Pública", d: "Poste apagado ou com defeito", t: "0800 005 2019",
-    zap: "https://api.whatsapp.com/send?phone=5508000052019", tel: "08000052019",
-  },
-  {
-    n: "Alô Entulho", d: "Coleta de entulho, com agendamento", t: "(48) 99176-8316",
-    zap: "https://api.whatsapp.com/send?phone=5548991768316&text=Ol%C3%A1%20meu%20nome%20%C3%A9%20...%20,%20preciso%20que%20venha%20coletar%20entulhos%20na%20Rua%20...%20N%C3%BAmero%20...,%20Bairro%20...,%20pr%C3%B3ximo%20a%20...",
-  },
-  {
-    n: "GOR", d: "Resgate de animais", t: "(47) 99712-3641",
-    zap: "https://api.whatsapp.com/send?phone=5547997123641&text=Ol%C3%A1%20meu%20nome%20%C3%A9%20...%20,%20tem%20um%20animal%20....%20na%20Rua%20...%20N%C3%BAmero%20...,%20Bairro%20...,%20pr%C3%B3ximo%20a%20...",
+    id: "gor", n: "GOR", d: "Resgate de animais", t: "47997123641", zap: true,
+    msg: "Olá meu nome é ... , tem um animal .... na Rua ... Número ..., Bairro ..., próximo a ...",
   },
 ];
 
@@ -40,7 +37,8 @@ window.VOLUNTARIOS = {
   inclusao: "47991690618",
 };
 
-// Grupos usados nos filtros rápidos. A ordem aqui é a ordem dos botões.
+// Grupos ("tipos") usados nos filtros rápidos. A ordem aqui é a ordem dos botões.
+// Só vale na carga inicial e como reserva: depois disso os tipos são editados na aba "Tipos" da admin.
 window.GRUPOS = [
   { id: "casa", nome: "Casa e obra" },
   { id: "comida", nome: "Comida" },

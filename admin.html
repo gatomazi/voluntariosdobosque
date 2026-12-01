@@ -26,7 +26,7 @@
     </svg>
     <div class="topo-txt">
       <h1>Painel do catálogo</h1>
-      <p class="onde">Incluir, corrigir e remover contatos</p>
+      <p class="onde">Contatos, utilidade pública e tipos</p>
     </div>
     <div class="topo-links">
       <a class="topo-link" href="/" target="_blank" rel="noopener">Ver o site</a>
@@ -49,17 +49,47 @@
   </section>
 
   <section id="painel" hidden>
-    <div class="painel-barra">
-      <label class="busca">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
-        <input id="q" type="search" placeholder="Buscar contato" autocomplete="off" aria-label="Buscar contato">
-      </label>
-      <button class="btn btn-principal" type="button" id="novo">
-        <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Novo
-      </button>
+    <div class="abas" id="abas" role="tablist" aria-label="O que editar">
+      <button class="aba" type="button" role="tab" id="aba-btn-contatos" data-aba="contatos" aria-selected="true" aria-controls="aba-contatos">Contatos</button>
+      <button class="aba" type="button" role="tab" id="aba-btn-util" data-aba="util" aria-selected="false" aria-controls="aba-util">Utilidade pública</button>
+      <button class="aba" type="button" role="tab" id="aba-btn-tipos" data-aba="tipos" aria-selected="false" aria-controls="aba-tipos">Tipos</button>
     </div>
-    <p class="resultado-cab" id="contagem"></p>
-    <ul class="pessoas caixa" id="lista"></ul>
+
+    <div id="aba-contatos" role="tabpanel" aria-labelledby="aba-btn-contatos">
+      <div class="painel-barra">
+        <label class="busca">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+          <input id="q" type="search" placeholder="Buscar contato" autocomplete="off" aria-label="Buscar contato">
+        </label>
+        <button class="btn btn-principal" type="button" id="novo">
+          <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Novo
+        </button>
+      </div>
+      <p class="resultado-cab" id="contagem"></p>
+      <ul class="pessoas caixa" id="lista"></ul>
+    </div>
+
+    <div id="aba-util" role="tabpanel" aria-labelledby="aba-btn-util" hidden>
+      <div class="painel-barra">
+        <p class="painel-nota">Aparece no topo do site, na ordem desta lista.</p>
+        <button class="btn btn-principal" type="button" id="nova-util">
+          <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Nova
+        </button>
+      </div>
+      <p class="resultado-cab" id="contagem-util"></p>
+      <ul class="pessoas caixa" id="lista-util"></ul>
+    </div>
+
+    <div id="aba-tipos" role="tabpanel" aria-labelledby="aba-btn-tipos" hidden>
+      <div class="painel-barra">
+        <p class="painel-nota">Agrupam as categorias na página inicial do site, nesta ordem.</p>
+        <button class="btn btn-principal" type="button" id="novo-tipo">
+          <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Novo
+        </button>
+      </div>
+      <p class="resultado-cab" id="contagem-tipos"></p>
+      <ul class="pessoas caixa" id="lista-tipos"></ul>
+    </div>
   </section>
 
   <p class="resultado-cab" id="carregando">Carregando…</p>
@@ -111,6 +141,85 @@
       <div class="editor-acoes">
         <button class="btn btn-principal" type="submit" id="f-salvar">Salvar</button>
         <button class="btn btn-perigo" type="button" id="f-excluir" hidden>Excluir contato</button>
+      </div>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="folha editor" id="editor-util" aria-labelledby="u-titulo">
+  <form id="form-util" novalidate>
+    <div class="folha-topo">
+      <div class="folha-quem"><h2 id="u-titulo" tabindex="-1" autofocus>Nova utilidade</h2></div>
+      <button class="ic" type="button" data-fechar aria-label="Fechar sem salvar">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="folha-corpo">
+      <label class="campo">
+        <span>Nome</span>
+        <input id="u-nome" maxlength="60" autocomplete="off" required placeholder="Ex.: Plantão SAMAE">
+      </label>
+      <label class="campo">
+        <span>Para que serve <em>opcional</em></span>
+        <input id="u-detalhe" maxlength="80" autocomplete="off" placeholder="Ex.: Água e esgoto">
+      </label>
+      <label class="campo">
+        <span>Telefone</span>
+        <input id="u-fone" type="tel" inputmode="tel" autocomplete="off" placeholder="(48) 99999-8888">
+        <small>Também vale 0800 e número de 3 dígitos, como 190.</small>
+      </label>
+
+      <fieldset class="campo">
+        <legend>Botões no site</legend>
+        <label class="marcar">
+          <input type="checkbox" id="u-zap">
+          <span>WhatsApp</span>
+        </label>
+        <label class="campo" id="u-msg-bloco" hidden>
+          <span>Mensagem pronta <em>opcional</em></span>
+          <textarea id="u-msg" maxlength="300" rows="3" placeholder="Olá, meu nome é ... e moro na Rua ..."></textarea>
+          <small>O WhatsApp já abre com esse texto escrito. Deixe “...” onde a pessoa completa.</small>
+        </label>
+        <label class="marcar">
+          <input type="checkbox" id="u-tel">
+          <span>Ligar</span>
+        </label>
+      </fieldset>
+
+      <p class="erro" id="u-erro" role="alert" hidden></p>
+
+      <div class="editor-acoes">
+        <button class="btn btn-principal" type="submit" id="u-salvar">Salvar</button>
+        <button class="btn btn-perigo" type="button" id="u-excluir" hidden>Excluir utilidade</button>
+      </div>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="folha editor" id="editor-tipo" aria-labelledby="t-titulo">
+  <form id="form-tipo" novalidate>
+    <div class="folha-topo">
+      <div class="folha-quem"><h2 id="t-titulo" tabindex="-1" autofocus>Novo tipo</h2></div>
+      <button class="ic" type="button" data-fechar aria-label="Fechar sem salvar">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="folha-corpo">
+      <label class="campo">
+        <span>Nome do tipo</span>
+        <input id="t-nome" maxlength="40" autocomplete="off" required placeholder="Ex.: Casa e obra">
+      </label>
+      <label class="campo" id="t-destino-bloco" hidden>
+        <span id="t-destino-rotulo">Se for excluir, as categorias vão para</span>
+        <select id="t-destino"></select>
+        <small>Só vale para o botão Excluir. Os contatos continuam nas mesmas categorias.</small>
+      </label>
+
+      <p class="erro" id="t-erro" role="alert" hidden></p>
+
+      <div class="editor-acoes">
+        <button class="btn btn-principal" type="submit" id="t-salvar">Salvar</button>
+        <button class="btn btn-perigo" type="button" id="t-excluir" hidden>Excluir tipo</button>
       </div>
     </div>
   </form>

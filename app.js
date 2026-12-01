@@ -1,12 +1,12 @@
 (function () {
   "use strict";
 
-  // Os contatos vêm da API (editados em /admin). contatos.js fica como reserva se a API falhar.
+  // Contatos e utilidade pública vêm da API (editados em /admin). contatos.js fica como reserva se a API falhar.
   let CONTATOS = [];
   let CATEGORIAS = {};
   let GRUPOS = [];
   let ATUALIZADO_EM = "";
-  const UTILIDADES = window.UTILIDADES || [];
+  let UTILIDADES = [];
   const VOLUNTARIOS = window.VOLUNTARIOS || null;
   const MSG_ZAP = "Olá! Peguei seu contato no catálogo do Bosque da Mata e BR Felice.";
   const CHAVE_SALVOS = "catalogo-bosque:salvos";
@@ -43,6 +43,11 @@
     if (r.length === 8) return `(${ddd}) ${r.slice(0, 4)}-${r.slice(4)}`;
     if (r.length === 7) return `(${ddd}) ${r.slice(0, 3)}-${r.slice(3)}`;
     return `(${ddd}) ${r}`;
+  }
+  // Utilidade pública também tem 0800 e números de 3 dígitos.
+  function formatarUtil(t) {
+    if (t[0] === "0") return t.length === 11 ? `${t.slice(0, 4)} ${t.slice(4, 7)} ${t.slice(7)}` : `${t.slice(0, 4)} ${t.slice(4)}`;
+    return t.length >= 10 ? formatar(t) : t;
   }
   const ehCelular = (t) => t.length === 11 && t[2] === "9";
   const ehFixo = (t) => t.length === 10 && /[2-5]/.test(t[2]);
@@ -82,6 +87,13 @@
     CATEGORIAS = d.categorias || {};
     GRUPOS = d.grupos || [];
     ATUALIZADO_EM = d.atualizadoEm || "";
+    UTILIDADES = (d.utilidades || []).map((u) => ({
+      ...u,
+      busca: norm([u.n, u.d || "", "utilidade publica prefeitura cidade"].join(" ")),
+      digitos: u.t,
+      linkZap: `https://wa.me/55${u.t}${u.msg ? "?text=" + encodeURIComponent(u.msg) : ""}`,
+      linkTel: `tel:${u.t[0] === "0" || u.t.length === 3 ? "" : "+55"}${u.t}`,
+    }));
     CONTATOS.forEach((c) => {
       c.chave = c.id;
       c.busca = norm([c.n, c.d || "", c.c.join(" ")].join(" "));
@@ -105,19 +117,17 @@
       clearTimeout(t);
       if (r.ok) return await r.json();
     } catch (e) {}
-    return { contatos: window.CONTATOS || [], categorias: window.CATEGORIAS || {}, grupos: window.GRUPOS || [], atualizadoEm: window.ATUALIZADO_EM };
+    return { contatos: window.CONTATOS || [], categorias: window.CATEGORIAS || {}, grupos: window.GRUPOS || [], utilidades: window.UTILIDADES || [], atualizadoEm: window.ATUALIZADO_EM };
   }
-
-  UTILIDADES.forEach((u) => { u.busca = norm([u.n, u.d, "utilidade publica prefeitura cidade"].join(" ")); u.digitos = u.t.replace(/\D/g, ""); });
 
   function htmlUtilidade(u) {
     return `<li class="pessoa util">
       <div class="quem">
         <span class="nome">${esc(u.n)}</span>
-        <span class="sub"><span class="num">${esc(u.t)}</span> · ${esc(u.d)}</span>
+        <span class="sub"><span class="num">${formatarUtil(u.t)}</span>${u.d ? " · " + esc(u.d) : ""}</span>
       </div>
-      <a class="ic ic-zap" href="${esc(u.zap)}" target="_blank" rel="noopener" aria-label="WhatsApp do ${esc(u.n)}">${IC.zap}</a>
-      ${u.tel ? `<a class="ic ic-fone" href="tel:${u.tel}" aria-label="Ligar para ${esc(u.n)}">${IC.fone}</a>` : ""}
+      ${u.zap ? `<a class="ic ic-zap" href="${esc(u.linkZap)}" target="_blank" rel="noopener" aria-label="WhatsApp do ${esc(u.n)}">${IC.zap}</a>` : ""}
+      ${u.tel ? `<a class="ic ic-fone" href="${esc(u.linkTel)}" aria-label="Ligar para ${esc(u.n)}">${IC.fone}</a>` : ""}
     </li>`;
   }
 
@@ -126,7 +136,7 @@
     return `<section class="grupo cidade" id="g-cidade" aria-labelledby="t-cidade">
       <div class="grupo-cab"><h2 id="t-cidade">Utilidade pública</h2></div>
       <ul class="pessoas caixa">${UTILIDADES.map(htmlUtilidade).join("")}</ul>
-      <p class="dica">O WhatsApp já abre com uma mensagem pronta. É só completar com seu nome e endereço.</p>
+      ${UTILIDADES.some((u) => u.zap && u.msg) ? `<p class="dica">O WhatsApp já abre com uma mensagem pronta. É só completar com seu nome e endereço.</p>` : ""}
     </section>`;
   }
 
